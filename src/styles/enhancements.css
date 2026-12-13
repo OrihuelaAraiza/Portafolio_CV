@@ -94,53 +94,65 @@ body::after {
 [data-theme="dark"] .hero-visual {
   box-shadow: 0 30px 70px -45px #000;
 }
-/* `translate` y `scale` son propiedades propias: se componen con el transform
-   que Motion escribe para el parallax sin pisarlo. */
-@keyframes drift {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -1.6cqi;
-  }
+.native-hero {
+  perspective: 1000px;
+  background-image: radial-gradient(ellipse at 68% 64%,
+    color-mix(in srgb, var(--orange) 39%, transparent), transparent 68%);
 }
-@keyframes cursor-tour {
-  0%,
-  12%,
-  92%,
-  100% {
-    translate: 0 0;
-    scale: 1;
-  }
-  30%,
-  36% {
-    translate: -34cqi 13cqi;
-    scale: 1;
-  }
-  33% {
-    translate: -34cqi 13cqi;
-    scale: 0.82;
-  }
-  58%,
-  72% {
-    translate: -56cqi 44cqi;
-    scale: 1;
-  }
-  65% {
-    translate: -56cqi 44cqi;
-    scale: 0.82;
-  }
+.native-hero::before, .native-hero::after {
+  content: "";
+  position: absolute;
+  width: 119%;
+  height: 56%;
+  left: -9%;
+  top: 23%;
+  border: 1px solid var(--orange);
+  border-radius: 50%;
+  rotate: -34deg;
+  opacity: .48;
+  z-index: -1;
 }
-@keyframes chip-pop {
-  0%,
-  62%,
-  100% {
-    scale: 1;
-  }
-  66% {
-    scale: 1.06;
-  }
+.native-hero::after {
+  rotate: 38deg;
+  border-color: var(--subtle);
+  border-style: dashed;
+  opacity: .38;
+}
+.hero-orbit,
+.hero-orbit canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero-orbit {
+  filter: drop-shadow(.8cqi 1.6cqi 1.1cqi #41220c40);
+}
+.hero-orbit .asterisk {
+  position: absolute;
+  right: 4%;
+  bottom: 12%;
+  color: var(--orange);
+  font-size: 28cqi;
+  rotate: 12deg;
+}
+@keyframes assemble {
+  from { opacity: 0; translate: 0 8cqi; rotate: 6deg; }
+}
+[data-motion="full"] .native-web,
+[data-motion="full"] .native-phone,
+[data-motion="full"] .hero-orbit canvas[data-rendered] {
+  animation: assemble 1s cubic-bezier(.2,.8,.18,1) .25s backwards;
+}
+[data-motion="full"] .native-phone { animation-delay: .37s; }
+[data-motion="full"] .hero-orbit canvas[data-rendered] { animation-delay: 0s; }
+.native-app-label, .native-phone {
+  transition: scale .4s cubic-bezier(.2,.8,.18,1);
+}
+.native-app-label:is(:hover, :focus-visible),
+.native-phone:is(:hover, :focus-within) {
+  scale: 1.045;
 }
 @keyframes nudge {
   0%,
@@ -155,18 +167,6 @@ body::after {
   to {
     rotate: 360deg;
   }
-}
-.window-back {
-  animation: drift 7.5s ease-in-out infinite;
-}
-.window-front {
-  animation: drift 9s ease-in-out -3s infinite;
-}
-.cursor-chip {
-  animation: cursor-tour 13s cubic-bezier(0.65, 0, 0.35, 1) 2s infinite;
-}
-.design-chip {
-  animation: chip-pop 13s ease-in-out 2s infinite;
 }
 .scroll-cue svg {
   animation: nudge 1.9s ease-in-out infinite;
@@ -767,6 +767,7 @@ body::after {
     inset: 0 -10px;
   }
   .hero-field {
+    mask-image: radial-gradient(115% 46% at 100% 0%, #000 4%, transparent 74%);
     --field-alpha: 0.2;
   }
   .experience-list {

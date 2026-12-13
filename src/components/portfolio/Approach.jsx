@@ -80,7 +80,7 @@ export default function Approach() {
   const [chapter, setChapter] = useState(0);
   const { scrollYProgress } = useScroll({
     target: timeline,
-    offset: ["start 50%", "end 85%"],
+    offset: ["start 35%", "end 65%"],
   });
   useMotionValueEvent(scrollYProgress, "change", (value) => {
     const next = Math.min(2, Math.floor(Math.max(0, value) * 3));

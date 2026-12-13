@@ -93,7 +93,8 @@ void main() {
   vec2 pointer = uPointer / uResolution.y;
   float distanceToPointer = distance(uv, pointer);
   float glow = exp(-distanceToPointer * distanceToPointer / 0.018) * uHover;
-  float ring = exp(-pow((distanceToPointer - 0.2) / 0.05, 2.0)) * uHover * 0.35;
+  float band = (distanceToPointer - 0.2) / 0.05;
+  float ring = exp(-band * band) * uHover * 0.35;
   value += glow * 0.6 + ring;
 
   // Entrada: el campo se revela desde la esquina superior derecha.
@@ -188,7 +189,11 @@ export function createDitherField(canvas, { reduced = false } = {}) {
     uniforms.uAlpha.value = number("--field-alpha", 0.2);
     uniforms.uDensity.value = number("--field-density", 0.9);
     uniforms.uScale.value = number("--field-scale", 1.2);
-    uniforms.uCell.value = number("--field-cell", 6) * ratio;
+    // Un punto de media celda necesita solo 2 × 2 texeles. Al ampliar
+    // sin interpolar, los cuadrados conservan sus bordes incluso en Retina.
+    const cell = Math.max(2, number("--field-cell", 6));
+    ratio = 2 / cell;
+    uniforms.uCell.value = 2;
     uniforms.uDot.value = number("--field-dot", 0.5);
     uniforms.uGlow.value = number("--field-glow", 2.4);
   }
@@ -197,17 +202,11 @@ export function createDitherField(canvas, { reduced = false } = {}) {
     const width = host.clientWidth;
     const height = host.clientHeight;
     if (!width || !height) return;
-    // El tramado no gana nada con más densidad de píxeles: se limita la
-    // resolución y el total de fragmentos para que el coste sea plano.
-    ratio = Math.min(
-      window.devicePixelRatio || 1,
-      1.5,
-      Math.sqrt(2_400_000 / (width * height)),
-    );
+    readTokens();
+    canvas.style.imageRendering = "pixelated";
     renderer.dpr = ratio;
     renderer.setSize(width, height);
     uniforms.uResolution.value = [gl.drawingBufferWidth, gl.drawingBufferHeight];
-    readTokens();
     draw();
   }
 
@@ -277,8 +276,7 @@ export function createDitherField(canvas, { reduced = false } = {}) {
       // Los tokens cambian con el tema en el siguiente fotograma de estilo.
       requestAnimationFrame(() => {
         if (disposed) return;
-        readTokens();
-        draw();
+        resize();
       });
     },
     setReduced(next) {

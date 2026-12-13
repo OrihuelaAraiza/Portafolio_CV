@@ -21,17 +21,21 @@ import {
 import { FiFigma as Figma } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import DitherField from "@/components/fx/DitherField";
+import { useScene } from "@/components/three/useScene";
 import Asterisk from "./Asterisk";
 import Line from "./Line";
 import Magnetic from "./Magnetic";
 import Marquee from "./Marquee";
 import Reveal from "./Reveal";
 
+const loadHero = () => import("../three/createHero");
+
 function HeroVisual({ scrollProgress }) {
-  const { t } = useLanguage();
-  const { motionDisabled: reduce } = useAppearance();
-  const backY = useTransform(scrollProgress, [0, 1], [0, -65]);
-  const frontY = useTransform(scrollProgress, [0, 1], [0, 70]);
+  const { t, language } = useLanguage();
+  const { canvas, status } = useScene(loadHero, { progress: scrollProgress });
+  const { theme, motionDisabled: reduce } = useAppearance();
+  const backY = useTransform(scrollProgress, [0, 1], [0, -40]);
+  const frontY = useTransform(scrollProgress, [0, 1], [0, 42]);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 100, damping: 25 });
@@ -85,7 +89,7 @@ function HeroVisual({ scrollProgress }) {
         >
           <a href="#ios" aria-label={t("Explorar Loop, mi app iOS")}>
             <img
-              src="/projects/loop/resume-es-light-normal.webp"
+              src={`/projects/loop/resume-${language}-${theme}-normal.webp`}
               alt={t("Loop: proyectos, Loopy y una pista para retomar")}
               width="600"
               height="1304"
@@ -106,7 +110,10 @@ function HeroVisual({ scrollProgress }) {
           <span>{t("Una idea. Una app propia.")}</span>
         </div>
       </motion.div>
-
+      <div className="hero-orbit" aria-hidden="true" data-scene-status={status}>
+        <canvas ref={canvas} />
+        {status === "fallback" && <Asterisk />}
+      </div>
     </div>
   );
 }

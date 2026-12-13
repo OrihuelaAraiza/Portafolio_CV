@@ -1,0 +1,76 @@
+.sculpture-container {
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--metadata) 22%, transparent) 0.8px,
+      transparent 0.9px
+    ),
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--orange) 16%, transparent),
+      transparent 66%
+    );
+  background-size:
+    22px 22px,
+    cover;
+}
+.sculpture-container::before {
+  background: repeating-conic-gradient(
+    var(--metadata) 0 0.28deg,
+    transparent 0.3deg 3deg
+  );
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse closest-side, transparent 97%, black 97%);
+}
+.sculpture-container::after {
+  content: "";
+  position: absolute;
+  inset: 81% 23% 6%;
+  background: radial-gradient(ellipse closest-side, #472a1833, transparent);
+  z-index: -1;
+}
+[data-theme="dark"] .sculpture-container::after {
+  background: radial-gradient(ellipse closest-side, #0008, transparent);
+}
+[data-motion="full"] .sculpture-container canvas {
+  cursor: grab;
+}
+[data-motion="full"] .sculpture-container canvas:active {
+  cursor: grabbing;
+}
+.scene-controls {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  display: flex;
+  gap: 4px;
+}
+.scene-controls button {
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.scene-controls button:hover {
+  color: var(--accent-ink);
+  border-color: currentColor;
+}
+.scene-controls button:first-child svg {
+  rotate: 180deg;
+}
+@media (max-width: 700px) {
+  .scene-controls {
+    right: 7px;
+    top: 7px;
+  }
+  .scene-controls button {
+    width: 34px;
+    height: 34px;
+  }
+}

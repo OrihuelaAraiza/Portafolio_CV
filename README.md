@@ -64,7 +64,7 @@ El idioma de `<html>` y las descripciones de metadata se actualizan durante la v
 
 - `src/components/portfolio/`: secciones y componentes de presentación.
 - `src/components/ProjectDetail.jsx`: ficha con galería, cargada bajo demanda.
-- `src/components/three/`: escultura del proceso y órbitas de Loop. Comparten el chunk de Three.js y se cargan al acercarse a cada sección.
+- `src/components/three/`: asterisco de la portada, órbitas de Loop y escultura del proceso. Las tres escenas comparten Three.js y se cargan al acercarse a cada sección.
 - `src/components/portfolio/ProjectBackdrop.jsx`: fondos de cards en CSS, animados solo mientras están visibles.
 - `src/components/portfolio/SimulatorPreview.jsx`: pantallas de video sin controles de navegador, con pausa externa y respeto a preferencias de movimiento.
 - `src/components/fx/`: fondo tramado en WebGL (`DitherField` + `createDitherField`, sobre OGL) y la capa diferida `Effects` con scroll suave (Lenis), cursor y riel de capítulos.
@@ -87,7 +87,11 @@ Al abrir una ficha, la portada de la tarjeta y la captura de la ficha comparten 
 
 Motion gestiona las transiciones, el parallax de la portada y el relato de tres momentos del proceso. El título rota con escritura y borrado entre iOS Developer, Frontend Developer & UI/UX, CTO y desarrollo creativo con Unity. Empieza por iOS, deja un texto estable para lectores de pantalla y muestra un rol completo cuando se pausa el movimiento. Lenis suaviza el scroll en escritorio cuando el movimiento está habilitado; la navegación mantiene su alternativa nativa.
 
-Three.js renderiza una escultura que pasa de estructura a material y movimiento con el scroll y responde al puntero. El motor se importa bajo demanda; limita la resolución y la frecuencia de renderizado, se detiene fuera de pantalla o con la pestaña oculta y libera sus recursos al desmontarse. Si WebGL no está disponible, queda una composición estática y todo el contenido sigue accesible. El chunk independiente de Three.js supera el umbral orientativo de 500 kB de Vite; no forma parte de la carga inicial de la portada.
+La portada combina las capturas de Nexo y Loop con un asterisco extruido en Three.js. La captura del teléfono sigue el idioma y el tema del sitio. En el visor de iOS, Loopy se modela con `LatheGeometry` y sus ojos siguen el puntero. Las trayectorias de las esferas cambian al elegir un capítulo.
+
+En «Mi enfoque», el desplazamiento revela el acabado del nudo sobre su retícula y después una onda recorre 144 anillos dibujados con `InstancedMesh`. Se puede girar el nudo con un arrastre horizontal o con los botones de flecha. Los botones también funcionan con teclado y con el movimiento en pausa.
+
+`useScene.js` difiere la descarga de Three.js hasta que la sección se acerca y el navegador tiene tiempo libre. `scene.js` limita la resolución a 1.5× y 800 000 píxeles por lienzo, con unos 30 fotogramas por segundo. Las escenas descansan fuera de pantalla o con la pestaña oculta. Al perder WebGL se muestra una alternativa estática y al recuperarlo se vuelve a dibujar la escena. Las geometrías y los reflejos de estudio se generan localmente.
 
 El tema sigue al sistema hasta elegir uno con el control de la cabecera; la preferencia se aplica antes del primer render y se conserva al recargar. El botón de pausa y `prefers-reduced-motion` desactivan el parallax y el movimiento continuo del 3D. El almacenamiento local es opcional: si está bloqueado, los controles siguen funcionando durante la visita.
 
@@ -109,7 +113,7 @@ La página se lee como capítulos: portada, prólogo, proyectos, videojuegos, pr
 
 El scroll suave solo interpola la rueda: la posición sigue siendo la del documento, así que anclas, teclado, `scrollIntoView` y lectores funcionan igual. Las anclas se resuelven en `Effects.jsx` para que el hash llegue a la URL y, desde el teclado, el foco viaje con el scroll. Se desactiva mientras hay un diálogo abierto y con el movimiento pausado. Todo lo anterior respeta `prefers-reduced-motion` y el botón de pausa: sin movimiento la cinta es una lista quieta, el prólogo se muestra completo y no hay cursor ni interpolación.
 
-**Presupuesto.** La carga inicial queda en 179.3 kB de JS y 22.2 kB de CSS (gzip), con límites de 181 y 24 kB. Lo pesado de la capa llega por `import()` y no entra en esa cuenta: OGL con el shader (~16 kB) y Lenis con el cursor y el riel (~7 kB).
+**Presupuesto.** `npm run size` mide los recursos iniciales en gzip y comprueba los límites de 181 kB de JS y 24 kB de CSS. Three.js, OGL y Lenis llegan por `import()`. El módulo compartido de Three.js supera el aviso de 500 kB de Vite antes de comprimir y se descarga una sola vez, normalmente después de la primera pintura de la portada.
 
 ## Recursos externos
 
@@ -148,4 +152,4 @@ La demo dura 20 segundos y concatena bienvenida y recorrido. El laboratorio incl
 
 La investigación, procedencia de capturas, diagnóstico y siguientes prioridades están en [docs/content-sources.md](docs/content-sources.md#actualización-del-9-de-noviembre-de-2026). `tests/project-refresh.spec.js` cubre selección, archivo, proyectos sin demo, texto traducido, medios, foco y accesibilidad de las nuevas fichas.
 
-`tests/visual-polish.spec.js` comprueba reproducción integrada, pausa manual/global, fondos que descansan fuera de pantalla, fallback del nuevo 3D y ausencia de notas editoriales visibles en ES/EN. Las órbitas limitan resolución a 1.4× y render a 30 fps, sin modelos ni texturas externas.
+`tests/visual-polish.spec.js` comprueba reproducción integrada, pausa manual/global, fondos que descansan fuera de pantalla, fallback del nuevo 3D y ausencia de notas editoriales visibles en ES/EN. `tests/scenes.spec.js` verifica la portada en ambos temas, los enlaces de Loop, la recuperación del contexto WebGL y el giro manual con las animaciones en pausa.

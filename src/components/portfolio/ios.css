@@ -488,3 +488,28 @@
 .loop-orbit[data-scene-status="ready"] .loop-orbit-fallback {
   display: none;
 }
+
+.ios-device-stage {
+  background-image: radial-gradient(ellipse at 30% 40%, #fff9ee, transparent 67%);
+}
+[data-theme="dark"] .ios-device-stage {
+  background: radial-gradient(ellipse at 32% 42%, #573d39, #292426 70%);
+  color: var(--ink);
+}
+.ios-app-name h3 span {
+  display: inline-block;
+}
+.loop-orbit canvas {
+  filter: drop-shadow(3px 7px 6px #41231926);
+}
+[data-motion="full"] .loop-orbit canvas[data-rendered] {
+  animation: orbit-in .8s ease-out;
+}
+@keyframes orbit-in {
+  from { opacity: 0; scale: .92; }
+}
+@media (max-width: 380px) {
+  .ios-device-stage .simulator-preview, .ios-device-stage .ios-phone {
+    max-width: 61vw;
+  }
+}

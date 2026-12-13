@@ -62,7 +62,7 @@ export default function IOSShowcase({ onOpen }) {
       </div>
       <div className="ios-showcase">
         <div className="ios-device-stage">
-          <LoopOrbit />
+          <LoopOrbit chapter={chapter} />
           <div className="ios-screen" id="ios-screen" ref={screenRef}>
             {preview ? (
               <SimulatorPreview
@@ -96,7 +96,7 @@ export default function IOSShowcase({ onOpen }) {
             />
             <div>
               <h3>
-                loop<span aria-hidden="true">↗</span>
+                loop<span aria-hidden="true"><ArrowUpRight size={20} /></span>
               </h3>
               <span>
                 {local([

@@ -1,53 +1,13 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import { useEffect, useRef, useState } from "react";
-import { useAppearance } from "@/hooks/useAppearance";
+import { ArrowRight } from "lucide-react";
+import { useScene } from "./useScene";
 import Asterisk from "@/components/portfolio/Asterisk";
+
+const loadSculpture = () => import("./createSculpture");
 
 export default function Sculpture({ progress }) {
   const { t } = useLanguage();
-  const canvas = useRef(null);
-  const engine = useRef(null);
-  const { theme, motionDisabled } = useAppearance();
-  const latest = useRef({ theme, motionDisabled });
-  const [status, setStatus] = useState("loading");
-  useEffect(() => {
-    latest.current = { theme, motionDisabled };
-    engine.current?.setTheme(theme);
-    engine.current?.setReduced(motionDisabled);
-  }, [theme, motionDisabled]);
-  useEffect(() => {
-    let cancelled = false;
-    let started = false;
-    const target = canvas.current;
-    const observer = new IntersectionObserver(
-      async (entries) => {
-        if (!entries[0].isIntersecting || started) return;
-        started = true;
-        observer.disconnect();
-        try {
-          const { createSculpture } = await import("./createSculpture");
-          if (cancelled) return;
-          engine.current = createSculpture(target, {
-            theme: latest.current.theme,
-            reduced: latest.current.motionDisabled,
-            progress,
-            onLost: (lost) => setStatus(lost ? "fallback" : "ready"),
-          });
-          setStatus("ready");
-        } catch {
-          if (!cancelled) setStatus("fallback");
-        }
-      },
-      { rootMargin: "250px" },
-    );
-    observer.observe(target);
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-      engine.current?.dispose();
-      engine.current = null;
-    };
-  }, [progress]);
+  const { canvas, status, engine } = useScene(loadSculpture, { progress });
   return (
     <div className="sculpture-container" data-scene-status={status}>
       <canvas
@@ -58,7 +18,24 @@ export default function Sculpture({ progress }) {
         role="img"
         className={status === "fallback" ? "sculpture-hidden" : ""}
       />
-      {status !== "ready" && (
+      {status === "ready" ? (
+        <div className="scene-controls">
+          {[-1, 1].map((direction) => (
+            <button
+              key={direction}
+              type="button"
+              aria-label={
+                direction < 0
+                  ? t("Girar la escultura a la izquierda")
+                  : t("Girar la escultura a la derecha")
+              }
+              onClick={() => engine.current.turn(direction)}
+            >
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      ) : (
         <div className="sculpture-fallback" aria-hidden="true">
           <span>
             <Asterisk />

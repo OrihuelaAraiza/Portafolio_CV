@@ -1,5 +1,5 @@
 import { useLanguage } from "@/hooks/useLanguage";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppearance } from "@/hooks/useAppearance";
 
 const roles = [
@@ -12,36 +12,42 @@ const roles = [
 export default function TypewriterRole() {
   const { t } = useLanguage();
   const { motionDisabled } = useAppearance();
-  const [state, setState] = useState({
-    word: 0,
-    letters: roles[0].length,
-    deleting: true,
-  });
+  const role = useRef(0);
+  const [text, setText] = useState(roles[0]);
+
   useEffect(() => {
-    if (motionDisabled) return;
-    const word = roles[state.word];
-    const atEnd = state.letters === word.length;
-    const atStart = state.letters === 0;
-    const delay =
-      atEnd && state.deleting ? 2100 : atStart ? 350 : state.deleting ? 30 : 62;
-    const timer = setTimeout(() => {
-      setState((current) => {
-        if (current.deleting && current.letters === 0)
-          return {
-            word: (current.word + 1) % roles.length,
-            letters: 0,
-            deleting: false,
-          };
-        if (!current.deleting && current.letters === roles[current.word].length)
-          return { ...current, deleting: true };
-        return {
-          ...current,
-          letters: current.letters + (current.deleting ? -1 : 1),
-        };
-      });
-    }, delay);
+    let timer;
+    function hold() {
+      setText(roles[role.current]);
+      if (!motionDisabled) timer = setTimeout(() => type(false), 2100);
+    }
+
+    // Medir el tiempo de la palabra evita acumular retrasos por cada letra
+    // cuando el navegador está preparando los primeros fotogramas 3D.
+    function type(writing) {
+      const start = performance.now();
+      const interval = writing ? 62 : 30;
+      const word = roles[role.current];
+      function step() {
+        const elapsed = performance.now() - start;
+        const count = Math.floor(elapsed / interval) + 1;
+        if (count < word.length) {
+          setText(word.slice(0, writing ? count : -count));
+          timer = setTimeout(step, count * interval - elapsed);
+        } else if (writing) {
+          hold();
+        } else {
+          setText("");
+          role.current = (role.current + 1) % roles.length;
+          timer = setTimeout(() => type(true), 350);
+        }
+      }
+      step();
+    }
+
+    hold();
     return () => clearTimeout(timer);
-  }, [state, motionDisabled]);
+  }, [motionDisabled]);
   // Keep the animation quiet for assistive technology; the complete roles stay available.
   return (
     <div className="typewriter-role">
@@ -54,9 +60,7 @@ export default function TypewriterRole() {
         &gt;
       </span>
       <span className="typewriter-text" aria-hidden="true">
-        {motionDisabled
-          ? roles[state.word]
-          : roles[state.word].slice(0, state.letters)}
+        {text}
         <span className="typing-caret" />
       </span>
     </div>
